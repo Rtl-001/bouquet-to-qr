@@ -1,0 +1,18 @@
+{
+  "name": "huaxin-florist",
+  "version": "1.0.0",
+  "description": "花信 · 送一束藏着话的花",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild art/main.js --bundle --loader:.aac=binary --target=es2020 --minify --legal-comments=none --outfile=flower.js"
+  },
+  "dependencies": {
+    "jsqr": "1.4.0",
+    "qrcode-generator": "2.0.4",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  },
+  "license": "MIT"
+}

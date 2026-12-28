@@ -1,0 +1,35 @@
+花信 · 随包许可与素材来源
+
+本目录随静态文件原样分发。打包、压缩不影响下列代码各自的许可证。
+
+Three.js 0.180.0 · 只引用 Vector3、Quaternion 与相关数学函数
+Copyright © 2010–2025 three.js authors
+MIT · three.txt
+https://github.com/mrdoob/three.js/tree/r180
+
+QR Code Generator for JavaScript 2.0.4 · 生成二维码矩阵
+Copyright © 2009 Kazuhiko Arase
+MIT · qrcode-generator.txt
+https://github.com/kazuhikoarase/qrcode-generator
+QR Code is a registered trademark of DENSO WAVE INCORPORATED.
+
+jsQR 1.4.0 · 从花码图片的像素识别二维码
+Cosmo Wolfe、Jefff Nelson 及其他贡献者
+Apache License 2.0 · jsqr.txt
+https://github.com/cozmo/jsQR
+
+Freesound 拟音 · CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+点击 tap.mp3 · suntemple · SFX UI Button Click
+https://freesound.org/people/suntemple/sounds/253168/
+花瓣 flutter.mp3 · martian · foley cloth rustle.wav
+https://freesound.org/people/martian/sounds/19291/
+花瓣 flutter.mp3 · xkeril · Whoosh stereo light (transition)
+https://freesound.org/people/xkeril/sounds/701104/
+落定 chime.mp3 · Anthousai · wind chimes - single 04.wav
+https://freesound.org/people/Anthousai/sounds/398496/
+纸张 paper.mp3 · cmorris035 · Index Card Flips (handle business paper mvmt) 02.wav
+https://freesound.org/people/cmorris035/sounds/319154/
+
+音效均有节选或音量处理。视频里的 AAC 音效由同一组 CC0 声音混合而成。静态包不含外部音乐、第三方字体或第三方花卉模型。
+
