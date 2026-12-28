@@ -32,3 +32,7 @@
 根目录的 `index.html`、`style.css`、`flower.js` 和同级素材已可直接使用。想修改时，`art/` 里有可读源码。装好 Node.js 后，在根目录运行 `npm ci` 和 `npm run build` 重新生成 `flower.js`。只有安装开发依赖需要联网。
 
 代码采用 [MIT 许可](LICENSE)。[第三方清单](THIRD_PARTY.md)列出了用到的库、拟音和许可原文。
+
+## 灵感来源
+
+“花束变成二维码”这个点子，来自 [Ann Nguyen（@ann_nnng）的分享](https://x.com/ann_nnng/status/2093637541572612188)，谢谢这个可爱的想法。这里是独立做的一版，代码、画面和设计都是自己完成的。
