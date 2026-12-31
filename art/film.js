@@ -1,6 +1,7 @@
 import {openEncoder} from './encoder.js'
 import {movie,frames,fps} from './mp4.js'
 import {palettes,span,smooth} from './arrange.js'
+import {linkFor} from './codec.js'
 import {cssColor,read} from './paper.js'
 import {daylight} from './daylight.js'
 import rustle from './rustle.aac'
@@ -67,7 +68,7 @@ function postcard(scene,state,{width,height}){
     if('letterSpacing' in g)g.letterSpacing='2px'
     g.font='500 32px "PingFang SC","Microsoft YaHei",sans-serif'
     g.globalAlpha=.92*smooth(.36,1,p)
-    g.fillText('暂停截图，扫码读悄悄话',361,1093)
+    g.fillText('暂停截图，微信扫码收花',361,1093)
     g.globalAlpha=.5
     g.lineWidth=1.7
     g.beginPath();g.moveTo(253,1191);g.lineTo(310,1191);g.moveTo(410,1191);g.lineTo(467,1191);g.stroke()
@@ -142,7 +143,7 @@ export async function createFilm(scene,state,sound,video,control,advance){
     check();advance(93)
     const blob=movie({width,height,samples,keyframes,avc,foley:sound?rustle:null})
     url=URL.createObjectURL(blob)
-    await inspect(video,url,config,state.text,wait)
+    await inspect(video,url,config,linkFor(state),wait)
     check();advance(100)
     return {url,blob,seconds:frames/fps}
   }catch(error){

@@ -28,7 +28,7 @@ export function photograph(scene,state,size=1680){
   g.fillStyle=cssColor(colors,8)
   g.textAlign='center';g.textBaseline='middle'
   g.font='500 '+Math.round(size*.031)+'px "Songti SC","STSong","Noto Serif CJK SC",serif'
-  g.fillText('长按识别花码，读我的悄悄话',size/2,size*.982)
+  g.fillText('微信扫一扫，收下这束花',size/2,size*.982)
   return picture
 }
 

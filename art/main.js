@@ -4,7 +4,7 @@ import {palettes,smooth} from './arrange.js'
 import {mix} from './geometry.js'
 import {daylight} from './daylight.js'
 import {flowers,cssColor,photograph,read,screenCopy} from './paper.js'
-import {defaults,wishes,fitMessage} from './codec.js'
+import {defaults,wishes,fitMessage,parsePayload,linkFor} from './codec.js'
 
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
 const root=$('#studio'),stage=$('#stage'),canvas=$('#bouquet'),input=$('#message')
@@ -13,6 +13,8 @@ delete window.Boot
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const pocket=matchMedia('(max-width:760px) and (orientation:portrait),(max-width:610px)')
 const state={...defaults}
+const gift=parsePayload(location.hash),receiver=!!gift
+if(gift)Object.assign(state,gift)
 const audio=Object.fromEntries(['tap','paper','flutter','chime'].map(name=>{
   const sound=new Audio('audio/'+name+'.mp3')
   sound.preload='auto'
@@ -20,7 +22,8 @@ const audio=Object.fromEntries(['tap','paper','flutter','chime'].map(name=>{
 }))
 let sound=true,toastTimer,photoUrl,scene,started=false
 let progress=0,goal=0,previousTime=0,dirty=true,spin=0,rotation=0
-let typing=false,rearrange=1,lastText=state.text,choice=0,turn=0,dragging=false
+let typing=false,rearrange=1,lastText='',choice=0,turn=0,dragging=false
+let gatherAt=0
 let startColors,blend=1,sprout=1
 let width,height
 const camera={zoom:1,tilt:0,x:0,z:0},aim={...camera}
@@ -90,7 +93,7 @@ function updateMessage(){
   fitLines()
   const raw=state.text.trim()
   if(raw&&raw!==lastText){
-    scene.garden.plant(raw);lastText=raw
+    scene.garden.plant(linkFor({...state,text:raw}));lastText=raw
     rearrange=goal&&!reduce.matches?0:1
     scene.garden.update(rearrange)
   }
@@ -156,7 +159,7 @@ function paint(time){
   scene.render({...state,time:reduce.matches?0:time*.001,progress,scale,sprout,spin:spin*(1-view)+rotation*view,
     zoom:camera.zoom,tilt:camera.tilt,panX:k*camera.x/width,panY:k*camera.z/height})
   front=progress===1&&camera.zoom===1&&!camera.tilt&&!rotation&&blend===1&&rearrange===1&&sprout===1
-  if(front)snapshot=screenCopy(scene,state,snapshot)
+  if(front&&!receiver)snapshot=screenCopy(scene,state,snapshot)
 }
 function tick(t){
   if(job||file){
@@ -165,7 +168,10 @@ function tick(t){
     return
   }
   const dt=Math.max(0,Math.min(.095,(t-previousTime)*.001));previousTime=t
-  if(goal!==progress){
+  if(receiver){
+    const next=reduce.matches?0:Math.max(0,1-(t-gatherAt)/1450)
+    if(next!==progress){progress=next;dirty=true}
+  }else if(goal!==progress){
     const amount=reduce.matches?1:dt/.56
     progress=goal?Math.min(1,progress+amount):Math.max(0,progress-amount)
     dirty=true
@@ -173,6 +179,7 @@ function tick(t){
   if(goal===progress&&stage.getAttribute('aria-busy')==='true'){
     stage.setAttribute('aria-busy','false')
     play('chime',.25)
+    if(receiver)$('#wish').classList.add('shown')
   }
   if(rearrange<1){
     rearrange=Math.min(1,rearrange+dt/.32)
@@ -286,11 +293,15 @@ function takePicture(size){
 function scan(){
   play('tap')
   if(!readout.hidden){hideReading();return}
-  let decoded=front&&!dirty?read(snapshot):null
-  if(decoded!==lastText)decoded=read(takePicture(864))
-  if(!decoded||decoded!==lastText){toast('这次没读清，试试把话写短一点。');return}
-  readout.classList.toggle('long',fitMessage(decoded).count>15)
-  readout.querySelector('strong').textContent=decoded
+  const unpack=image=>{
+    const tail=(image||'').split('#')[1]
+    return tail?parsePayload('#'+tail):null
+  }
+  let found=front&&!dirty?unpack(read(snapshot)):null
+  if(!found||found.text!==lastText)found=unpack(read(takePicture(864)))
+  if(!found||found.text!==lastText){toast('这次没读清，试试把话写短一点。');return}
+  readout.classList.toggle('long',fitMessage(found.text).count>15)
+  readout.querySelector('strong').textContent=found.text
   $('.compose').hidden=true
   readout.hidden=false
 }
@@ -474,11 +485,16 @@ function listen(){
     retry.hidden=false;retry.onclick=()=>location.reload()
   })
   gestures()
-  new ResizeObserver(resize).observe(stage)
 }
 async function openStudio(){
   boot.step(44,'正在准备花色')
-  buildButtons()
+  if(receiver){
+    labels()
+    root.classList.add('gift')
+    stage.removeAttribute('role');stage.removeAttribute('tabindex');stage.removeAttribute('aria-label')
+    $('#wish').hidden=false
+    $('#wish strong').textContent=gift.text
+  }else buildButtons()
   await Promise.all(all('#studio img[src]').map(img=>img.decode()))
   if(!boot.active)return
   boot.step(50,'正在布置花房')
@@ -494,12 +510,21 @@ async function openStudio(){
   }
   if(!boot.active)return
   boot.step(94,'正在点亮花房')
-  listen()
-  updateMessage()
+  new ResizeObserver(resize).observe(stage)
+  if(receiver){
+    scene.garden.plant(linkFor(state))
+    scene.garden.update(1)
+    progress=1;goal=0
+    stage.setAttribute('aria-busy','true')
+  }else{
+    listen()
+    updateMessage()
+  }
   paint(performance.now())
   await boot.paint()
   if(!boot.active)return
   previousTime=performance.now()
+  gatherAt=previousTime+420
   started=true
   requestAnimationFrame(tick)
   await boot.ready()
