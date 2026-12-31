@@ -1,3 +1,4 @@
+import {music} from './piano.js'
 import {createFilm} from './film.js'
 import {Florist} from './render.js'
 import {palettes,smooth} from './arrange.js'
@@ -168,10 +169,10 @@ function tick(t){
     return
   }
   const dt=Math.max(0,Math.min(.095,(t-previousTime)*.001));previousTime=t
-  if(receiver){
-    const next=reduce.matches?0:Math.max(0,1-(t-gatherAt)/1450)
+  if(receiver&&gatherAt){
+    const next=reduce.matches?0:Math.max(0,1-Math.max(0,t-gatherAt)/1450)
     if(next!==progress){progress=next;dirty=true}
-  }else if(goal!==progress){
+  }else if(!receiver&&goal!==progress){
     const amount=reduce.matches?1:dt/.56
     progress=goal?Math.min(1,progress+amount):Math.max(0,progress-amount)
     dirty=true
@@ -430,16 +431,6 @@ function listen(){
   for(const key of ['flower','tone','wrap'])for(const button of all('[data-'+key+']')){
     button.addEventListener('click',()=>select(key,+button.dataset[key]))
   }
-  $('#sound').addEventListener('click',e=>{
-    sound=!sound
-    if(file)player.muted=!sound
-    const b=e.currentTarget
-    b.setAttribute('aria-pressed',String(sound))
-    b.title=sound?'关闭音效':'开启音效'
-    b.setAttribute('aria-label',b.title)
-    if(!sound)Object.values(audio).forEach(x=>x.pause())
-    else play('tap')
-  })
   $('#words').addEventListener('click',e=>{if(e.target.id==='words')input.focus()})
   input.addEventListener('input',e=>{if(!typing&&!e.isComposing)updateMessage()})
   input.addEventListener('compositionstart',()=>typing=true)
@@ -511,11 +502,31 @@ async function openStudio(){
   if(!boot.active)return
   boot.step(94,'正在点亮花房')
   new ResizeObserver(resize).observe(stage)
+  $('#sound').addEventListener('click',e=>{
+    sound=!sound
+    if(receiver&&gatherAt)music(sound)
+    if(file)player.muted=!sound
+    const b=e.currentTarget
+    b.setAttribute('aria-pressed',String(sound))
+    b.title=sound?'关闭音效':'开启音效'
+    b.setAttribute('aria-label',b.title)
+    if(!sound)Object.values(audio).forEach(x=>x.pause())
+    else play('tap')
+  })
   if(receiver){
     scene.garden.plant(linkFor(state))
     scene.garden.update(1)
     progress=1;goal=0
-    stage.setAttribute('aria-busy','true')
+    const accept=document.createElement('button')
+    accept.id='accept'
+    accept.textContent='轻点，收下这束花'
+    root.append(accept)
+    accept.onclick=()=>{
+      accept.remove()
+      stage.setAttribute('aria-busy','true')
+      gatherAt=performance.now()
+      if(sound)music(true)
+    }
   }else{
     listen()
     updateMessage()
@@ -524,7 +535,6 @@ async function openStudio(){
   await boot.paint()
   if(!boot.active)return
   previousTime=performance.now()
-  gatherAt=previousTime+420
   started=true
   requestAnimationFrame(tick)
   await boot.ready()

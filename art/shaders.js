@@ -93,7 +93,7 @@ void main(){
     line+=r*overlap*w*across;
     float y=mix(-1.78,pivot.y+.62+axisZ.w*.19,s)+.19*overlap-.13*abs(r);
     vec3 blade=vec3(line.x,y,line.y);
-    p=mix(blade,p,smoothstep(.0,.45,axisX.w));
+    p=mix(blade,p,max(smoothstep(.0,.45,axisX.w),1.-smoothstep(0.,.024,root.w)));
     leafNorm=mix(vec3(axis.x+side.x*r,s*.62,axis.y+side.y*r),leafNorm,smoothstep(.0,.45,axisX.w));
   }
   if(leaf&&node.w>=0.){
@@ -102,7 +102,7 @@ void main(){
     vec2 side=vec2(-dir.y,dir.x);
     float blade=step(node.w,.5);
     float width=.016+.459*blade;
-    float longLeaf=(1.-smoothstep(.0,.53,axisX.w));
+    float longLeaf=(1.-smoothstep(.0,.53,axisX.w))*smoothstep(0.,.024,root.w);
     float phi=axisZ.w*4.89;
     vec2 start=root.xz*.63;
     float a=(.12+.67*axisZ.w);

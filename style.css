@@ -182,7 +182,7 @@ h1{color:var(--ink)}
  .palette i{width:23px}
  .compose,#readout{width:min(66vw,470px);height:41px}
 }
-#studio.gift header,#studio.gift .tools,#studio.gift .styles,#studio.gift .palette,
+#studio.gift header,#studio.gift .styles,#studio.gift .palette,
 #studio.gift .compose,#studio.gift #readout,#studio.gift #hint,#studio.gift #toast,
 #studio.gift .film-bar{display:none}
 #studio.gift #stage{inset:0 0 17vh;cursor:default;pointer-events:none}
@@ -259,3 +259,5 @@ h1{color:var(--ink)}
  #studio .film-bar{bottom:4px;height:46px}
 }
 
+#studio.gift .tools{z-index:2}
+#accept{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:11vh;background:transparent;color:var(--ink);font:500 20px var(--serif);letter-spacing:.08em}

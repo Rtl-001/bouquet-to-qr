@@ -200,6 +200,8 @@ export class Florist {
       const arc=sin(PI*travel)
       const flutter=sin(seconds*1.83+(lily?site.sid:phi)*1.8)
       const swing=(1-change)*(.047*flutter+.031*qPulse)
+      // Keep the largest sites, restoring every module during expansion.
+      const visibility=i<320?1:smooth(.12,.8,travel)
       const size=site.size
       const extent=pitch*(b.eye?3:1)*b.k
       const toward=winter*Math.min(1,Math.abs(b.dx)+Math.abs(b.dz))
@@ -208,7 +210,7 @@ export class Florist {
       const shrink=smooth(.054+delay*.61,.624+delay*.92,p)
       const settle=sin(PI*smooth(.625+delay,.817+delay,p))
       const unfurl=sprout===1?1:1-.15*sin(PI*smooth(.07*level,.81+.19*level,sprout))
-      const flowerSize=mix(size*b.k,ready,shrink)*(1+.067*settle)*unfurl
+      const flowerSize=mix(size*b.k,ready,shrink)*(1+.067*settle)*unfurl*visibility
       const height=extent*(b.eye?.11:.167+.064*seed)
       const tipY=floor+height+b.lift
       const delta=toward?Math.atan2(b.dx,b.dz)-site.angle:0
@@ -255,7 +257,7 @@ export class Florist {
       points[offset++]=footX
       points[offset++]=foot
       points[offset++]=footZ
-      points[offset++]=mix((lily?.043:middle?.088:early?.024:.052)*b.k,extent*.981,tile)
+      points[offset++]=mix((lily?.043:middle?.088:early?.024:.052)*b.k,extent*.981,tile)*visibility
       points[offset++]=mix(x,footX,join)
       points[offset++]=mix(y,foot+height,join)
       points[offset++]=mix(z,footZ,join)
@@ -282,7 +284,7 @@ export class Florist {
         offset+=8
       }
       const width=mix(.72*size+1.36,extent*1.08,smooth(.06,.95,ground))
-      const dark=mix(.00026, .222,ground**8)*b.k
+      const dark=mix(.00026, .222,ground**8)*b.k*visibility
       shadow(footX+.147*extent,footZ+.13*extent,width,width,dark)
     }
     this.shadowCount=len/8
