@@ -23,7 +23,7 @@ const audio=Object.fromEntries(['tap','paper','flutter','chime'].map(name=>{
 }))
 let sound=true,toastTimer,photoUrl,scene,started=false
 let progress=0,goal=0,previousTime=0,dirty=true,spin=0,rotation=0
-let typing=false,rearrange=1,lastText='',choice=0,turn=0,dragging=false
+let typing=false,rearrange=1,lastLink='',choice=0,turn=0,dragging=false
 let gatherAt=null
 let startColors,blend=1,sprout=1
 let width,height,codeShift
@@ -94,19 +94,26 @@ function updateMessage(){
   $('#count').textContent=fitted.used===72||fitted.count===24?'写满啦':fitted.used>fitted.count*3?'还能写约 '+Math.floor((72-fitted.used)/3)+' 个汉字':fitted.count+' / 24'
   state.text=fitted.text
   fitLines()
-  const raw=state.text.trim()
-  if(raw&&raw!==lastText){
-    scene.garden.plant(linkFor({...state,text:raw}));lastText=raw
-    rearrange=goal&&!reduce.matches?0:1
-    scene.garden.update(rearrange)
-  }
+  syncCode(true)
   status()
+}
+function syncCode(animate=false){
+  if(!state.text.trim())return
+  const link=linkFor(state)
+  if(link===lastLink)return
+  scene.garden.plant(link)
+  lastLink=link
+  rearrange=animate&&goal&&!reduce.matches?0:1
+  scene.garden.update(rearrange)
+  front=false
+  dirty=true
 }
 function select(key,value){
   returnToEditor()
   if(state[key]===value)return
   hideReading()
   state[key]=value
+  syncCode()
   if(key==='tone'){
     startColors=scene.tints.slice()
     blend=reduce.matches?1:0
@@ -308,13 +315,10 @@ function takePicture(size){
 function scan(){
   play('tap')
   if(!readout.hidden){hideReading();return}
-  const unpack=image=>{
-    const tail=(image||'').split('#')[1]
-    return tail?parsePayload('#'+tail):null
-  }
-  let found=front&&!dirty?unpack(read(snapshot)):null
-  if(!found||found.text!==lastText)found=unpack(read(takePicture(864)))
-  if(!found||found.text!==lastText){toast('这次没读清，试试把话写短一点。');return}
+  let link=front&&!dirty?read(snapshot):null
+  if(link!==lastLink)link=read(takePicture(864))
+  const found=link===lastLink&&parsePayload(link.slice(link.indexOf('#')))
+  if(!found){toast('这次没读清，试试把话写短一点。');return}
   readout.classList.toggle('long',fitMessage(found.text).count>15)
   readout.querySelector('strong').textContent=found.text
   $('.compose').hidden=true
