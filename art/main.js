@@ -73,6 +73,7 @@ function status(){
   $('#zoom').setAttribute('aria-pressed',String(magnified))
   $('#zoom span').textContent=magnified?'看全貌':'放大看'
   $('#save').disabled=$('#film').disabled=!valid||saving
+  root.classList.toggle('preview-code',!!goal&&valid&&!magnified)
   root.classList.toggle('closeup',magnified)
   dirty=true
 }
@@ -147,7 +148,11 @@ function resize(){
   if(job)return
   const rect=stage.getBoundingClientRect()
   width=Math.max(1,Math.round(rect.width));height=Math.max(1,Math.round(rect.height))
-  if(receiver)codeShift=(height-stage.parentElement.clientHeight)/2
+  const radius=Math.min(width,height)*codeScale()*span/21.44
+  const drop=Math.min(24,height*.05)
+  codeShift=receiver?(height-stage.parentElement.clientHeight)/2+drop:drop
+  const center=receiver?stage.parentElement.clientHeight/2+drop:rect.top+height/2+drop
+  root.style.setProperty('--prompt-top',Math.max(0,center-radius-50)+'px')
   const d=Math.min(2.5,devicePixelRatio,2400/Math.max(width,height))
   canvas.width=Math.round(width*d);canvas.height=Math.round(height*d)
   daylight($('#shade'),root.clientWidth,root.clientHeight)
@@ -155,16 +160,16 @@ function resize(){
   if(receiver&&started&&gatherAt===null)paint(0)
   dirty=true
 }
-function paint(time){
+function codeScale(){
   const extra=pocket.matches?Math.min(1.106,height/width):1
-  const scale=Math.max(1,extra)
+  return Math.max(1,extra)
+}
+function paint(time){
+  const scale=codeScale()
   const view=smooth(.045,.824,progress)
   const gathered=smooth(0,1,1-progress)
-  if(receiver){
-    canvas.style.transform=`translateY(${codeShift*(1-gathered)}px)`
-    const radius=Math.min(width,height)*scale*span/21.44
-    root.style.setProperty("--code-radius",radius+"px")
-  }
+  const offset=codeShift*(1-gathered)*(receiver?1:1-smooth(1,1.5,camera.zoom))
+  canvas.style.transform=`translateY(${offset}px)`
   const k=2*Math.min(width,height)*scale*camera.zoom/10.72
   scene.render({...state,time:reduce.matches?0:time*.001,progress,scale,sprout,spin:spin*(1-view)+rotation*view,
     zoom:camera.zoom,tilt:camera.tilt,panX:k*camera.x/width,panY:k*camera.z/height-(receiver?0:.08*gathered)})

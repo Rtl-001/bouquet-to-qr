@@ -262,5 +262,8 @@ h1{color:var(--ink)}
 }
 
 #studio.gift .tools{z-index:2}
-#accept{flex-direction:column;position:absolute;z-index:1;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:flex-start;line-height:28px;background:transparent;color:var(--ink);font:500 20px var(--serif);letter-spacing:.08em}
-#accept:before{content:"";flex:0 0 min(calc(100% - 40px),calc(50% + var(--code-radius) + 24px))}
+#accept{display:flex;position:absolute;z-index:1;inset:0;width:100%;height:100%;align-items:flex-start;padding-top:var(--prompt-top);background:transparent}
+#accept,#studio.preview-code:not(.playing) #hint{font:400 clamp(18px,2.6vh,23px)/32px var(--pen);letter-spacing:.06em;color:var(--wish-color);animation:invite 3s ease-in-out infinite}
+#studio.preview-code:not(.playing) #hint{position:fixed;top:var(--prompt-top);bottom:auto;left:50%;transform:translateX(-50%);min-height:32px;pointer-events:auto}
+#studio.preview-code:not(.playing) #hint svg{display:none}
+@keyframes invite{0%,100%{opacity:.78}50%{opacity:1}}
