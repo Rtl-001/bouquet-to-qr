@@ -1,7 +1,7 @@
 import {music} from './piano.js'
 import {createFilm} from './film.js'
 import {Florist} from './render.js'
-import {palettes,smooth} from './arrange.js'
+import {palettes,smooth,span} from './arrange.js'
 import {mix} from './geometry.js'
 import {daylight} from './daylight.js'
 import {flowers,cssColor,photograph,read,screenCopy} from './paper.js'
@@ -26,7 +26,7 @@ let progress=0,goal=0,previousTime=0,dirty=true,spin=0,rotation=0
 let typing=false,rearrange=1,lastText='',choice=0,turn=0,dragging=false
 let gatherAt=null
 let startColors,blend=1,sprout=1
-let width,height
+let width,height,codeShift
 const camera={zoom:1,tilt:0,x:0,z:0},aim={...camera}
 const pointers=new Map()
 let grip,journey,snapshot,front=false
@@ -147,6 +147,7 @@ function resize(){
   if(job)return
   const rect=stage.getBoundingClientRect()
   width=Math.max(1,Math.round(rect.width));height=Math.max(1,Math.round(rect.height))
+  if(receiver)codeShift=(height-stage.parentElement.clientHeight)/2
   const d=Math.min(2.5,devicePixelRatio,2400/Math.max(width,height))
   canvas.width=Math.round(width*d);canvas.height=Math.round(height*d)
   daylight($('#shade'),root.clientWidth,root.clientHeight)
@@ -158,9 +159,15 @@ function paint(time){
   const extra=pocket.matches?Math.min(1.106,height/width):1
   const scale=Math.max(1,extra)
   const view=smooth(.045,.824,progress)
+  const gathered=smooth(0,1,1-progress)
+  if(receiver){
+    canvas.style.transform=`translateY(${codeShift*(1-gathered)}px)`
+    const radius=Math.min(width,height)*scale*span/21.44
+    root.style.setProperty("--code-radius",radius+"px")
+  }
   const k=2*Math.min(width,height)*scale*camera.zoom/10.72
   scene.render({...state,time:reduce.matches?0:time*.001,progress,scale,sprout,spin:spin*(1-view)+rotation*view,
-    zoom:camera.zoom,tilt:camera.tilt,panX:k*camera.x/width,panY:k*camera.z/height})
+    zoom:camera.zoom,tilt:camera.tilt,panX:k*camera.x/width,panY:k*camera.z/height-(receiver?0:.08*gathered)})
   front=progress===1&&camera.zoom===1&&!camera.tilt&&!rotation&&blend===1&&rearrange===1&&sprout===1
   if(front&&!receiver)snapshot=screenCopy(scene,state,snapshot)
 }
