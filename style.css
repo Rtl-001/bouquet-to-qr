@@ -260,4 +260,4 @@ h1{color:var(--ink)}
 }
 
 #studio.gift .tools{z-index:2}
-#accept{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:11vh;background:transparent;color:var(--ink);font:500 20px var(--serif);letter-spacing:.08em}
+#accept{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:11vh;background:transparent;color:var(--ink);font:500 20px var(--serif);letter-spacing:.08em}

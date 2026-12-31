@@ -73,7 +73,7 @@ window.Boot=(()=>{
  return {step,paint,fail,ready,signal:controller.signal,get active(){return active}}
 })()
 </script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=gift2">
 <div id="studio">
   <canvas id="shade" aria-hidden="true"></canvas>
   <main>
@@ -140,12 +140,12 @@ window.Boot=(()=>{
   const app=document.createElement('script')
   if(location.protocol!=='https:'&&location.protocol!=='http:'){
     Boot.step(4,'正在读取花房文件')
-    app.src='flower.js'
+    app.src='flower.js?v=gift2'
     document.body.appendChild(app)
     return
   }
   Boot.step(2,'正在载入花房')
-  const res=await fetch('flower.js',{signal:Boot.signal})
+  const res=await fetch('flower.js?v=gift2',{signal:Boot.signal})
   if(!res.ok){Boot.fail('花房文件载入失败（'+res.status+'）。');return}
   const total=res.headers.has('content-encoding')?0:Number(res.headers.get('content-length'))
   const chunks=[]

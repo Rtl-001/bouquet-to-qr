@@ -24,7 +24,7 @@ const audio=Object.fromEntries(['tap','paper','flutter','chime'].map(name=>{
 let sound=true,toastTimer,photoUrl,scene,started=false
 let progress=0,goal=0,previousTime=0,dirty=true,spin=0,rotation=0
 let typing=false,rearrange=1,lastText='',choice=0,turn=0,dragging=false
-let gatherAt=0
+let gatherAt=null
 let startColors,blend=1,sprout=1
 let width,height
 const camera={zoom:1,tilt:0,x:0,z:0},aim={...camera}
@@ -150,6 +150,7 @@ function resize(){
   canvas.width=Math.round(width*d);canvas.height=Math.round(height*d)
   daylight($('#shade'),root.clientWidth,root.clientHeight)
   fitLines()
+  if(receiver&&started&&gatherAt===null)paint(0)
   dirty=true
 }
 function paint(time){
@@ -169,7 +170,7 @@ function tick(t){
     return
   }
   const dt=Math.max(0,Math.min(.095,(t-previousTime)*.001));previousTime=t
-  if(receiver&&gatherAt){
+  if(receiver&&gatherAt!==null){
     const next=reduce.matches?0:Math.max(0,1-Math.max(0,t-gatherAt)/1450)
     if(next!==progress){progress=next;dirty=true}
   }else if(!receiver&&goal!==progress){
@@ -504,7 +505,7 @@ async function openStudio(){
   new ResizeObserver(resize).observe(stage)
   $('#sound').addEventListener('click',e=>{
     sound=!sound
-    if(receiver&&gatherAt)music(sound)
+    if(receiver&&gatherAt!==null)music(sound)
     if(file)player.muted=!sound
     const b=e.currentTarget
     b.setAttribute('aria-pressed',String(sound))
@@ -516,17 +517,19 @@ async function openStudio(){
   if(receiver){
     scene.garden.plant(linkFor(state))
     scene.garden.update(1)
-    progress=1;goal=0
+    progress=goal=1
     const accept=document.createElement('button')
     accept.id='accept'
     accept.textContent='轻点，收下这束花'
-    root.append(accept)
-    accept.onclick=()=>{
+    stage.parentElement.append(accept)
+    accept.addEventListener('click',()=>{
+      goal=0
       accept.remove()
       stage.setAttribute('aria-busy','true')
-      gatherAt=performance.now()
+      previousTime=gatherAt=performance.now()
+      requestAnimationFrame(tick)
       if(sound)music(true)
-    }
+    },{once:true})
   }else{
     listen()
     updateMessage()
@@ -536,7 +539,7 @@ async function openStudio(){
   if(!boot.active)return
   previousTime=performance.now()
   started=true
-  requestAnimationFrame(tick)
+  if(!receiver)requestAnimationFrame(tick)
   await boot.ready()
 }
 openStudio().catch(e=>{
