@@ -9,18 +9,34 @@ const bars=[
   [[38,45,53],[74,0,77,76,0,72,0,69]],
   [[43,50,59],[71,0,74,0,0,0,0,0]]
 ]
-let ctx,timer
-export function music(on){
+let ctx,timer,attempt=0
+export async function music(on){
+  const id=++attempt
   if(!on){
     clearInterval(timer)
-    ctx?.close()
+    timer=null
+    const old=ctx
     ctx=null
-    return
+    try{await old?.close()}catch{}
+    return false
   }
-  const Audio=window.AudioContext||window.webkitAudioContext
-  if(!Audio||ctx)return
-  ctx=new Audio()
-  ctx.resume().catch(()=>music(false))
+  if(timer!=null)return ctx.state==='running'
+  let current
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext
+    if(!Audio)return false
+    current=ctx??=new Audio()
+    await current.resume()
+    if(id!==attempt||current!==ctx)return false
+    if(current.state!=='running')throw new Error('Audio suspended')
+    if(timer==null)startPiano(current)
+    return true
+  }catch{
+    if(id===attempt&&current&&current===ctx&&timer==null)music(false)
+    return false
+  }
+}
+function startPiano(ctx){
   const out=ctx.createGain()
   out.connect(ctx.destination)
   out.gain.setValueAtTime(0,ctx.currentTime)

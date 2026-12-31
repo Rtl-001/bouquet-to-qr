@@ -505,7 +505,7 @@ async function openStudio(){
   new ResizeObserver(resize).observe(stage)
   $('#sound').addEventListener('click',e=>{
     sound=!sound
-    if(receiver&&gatherAt!==null)music(sound)
+    if(receiver&&(!sound||gatherAt!==null))music(sound)
     if(file)player.muted=!sound
     const b=e.currentTarget
     b.setAttribute('aria-pressed',String(sound))
@@ -522,14 +522,32 @@ async function openStudio(){
     accept.id='accept'
     accept.textContent='轻点，收下这束花'
     stage.parentElement.append(accept)
-    accept.addEventListener('click',()=>{
+    function gather(){
+      if(gatherAt!==null)return
+      document.removeEventListener('WeixinJSBridgeReady',autoPlay)
       goal=0
       accept.remove()
       stage.setAttribute('aria-busy','true')
       previousTime=gatherAt=performance.now()
       requestAnimationFrame(tick)
+    }
+    accept.addEventListener('click',()=>{
+      if(gatherAt!==null)return
+      gather()
       if(sound)music(true)
     },{once:true})
+    async function autoPlay(){
+      if(!sound||gatherAt!==null)return
+      // A blocked resume() can stay pending indefinitely.
+      const timeout=setTimeout(()=>{
+        if(gatherAt===null)music(false)
+      },1500)
+      const playing=await music(true)
+      clearTimeout(timeout)
+      if(playing&&sound)gather()
+    }
+    if(window.WeixinJSBridge)autoPlay()
+    else document.addEventListener('WeixinJSBridgeReady',autoPlay,{once:true})
   }else{
     listen()
     updateMessage()
