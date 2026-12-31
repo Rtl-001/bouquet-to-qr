@@ -538,7 +538,7 @@ async function openStudio(){
     },{once:true})
     async function autoPlay(){
       if(!sound||gatherAt!==null)return
-      // A blocked resume() can stay pending indefinitely.
+      // A blocked play() can stay pending indefinitely.
       const timeout=setTimeout(()=>{
         if(gatherAt===null)music(false)
       },1500)
