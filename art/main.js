@@ -398,7 +398,7 @@ async function makeVideo(){
   scene.tints=palettes[gift.tone].colors.slice()
   let result
   try{
-    result=await createFilm(scene,gift,sound,player,job,updateBar)
+    result=await createFilm(scene,gift,player,job,updateBar)
   }catch(e){
     console.error(e)
     result={message:'视频没做好，可以先保存花码。'}

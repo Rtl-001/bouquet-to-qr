@@ -4,7 +4,7 @@ import {palettes,span,smooth} from './arrange.js'
 import {linkFor} from './codec.js'
 import {cssColor,read} from './paper.js'
 import {daylight} from './daylight.js'
-import rustle from './rustle.aac'
+import piano from './piano.aac'
 
 const lastMove=84
 const unsupported='这个浏览器暂时存不了视频，先点「保存花码」发图片吧。'
@@ -103,7 +103,7 @@ async function inspect(video,url,config,expected,wait){
   video.currentTime=0
 }
 
-export async function createFilm(scene,state,sound,video,control,advance){
+export async function createFilm(scene,state,video,control,advance){
   const {signal}=control
   let url,encoder,why
   const fail=error=>{if(!signal.aborted){why=error;control.abort()}}
@@ -141,7 +141,7 @@ export async function createFilm(scene,state,sound,video,control,advance){
     }
     const {samples,keyframes,avc}=await encoder.request({finish:true})
     check();advance(93)
-    const blob=movie({width,height,samples,keyframes,avc,foley:sound?rustle:null})
+    const blob=movie({width,height,samples,keyframes,avc,music:piano})
     url=URL.createObjectURL(blob)
     await inspect(video,url,config,linkFor(state),wait)
     check();advance(100)
@@ -153,6 +153,7 @@ export async function createFilm(scene,state,sound,video,control,advance){
     }
     if(signal.aborted&&!why)return {message:cancelled}
     console.warn('视频制作中断',error)
+    if(error?.message?.startsWith('配乐'))return {message:'钢琴配乐写入失败，请刷新后重试。'}
     return {message:error?.name==='NotSupportedError'?unsupported:
       error?.message==='花码未能读回'?'这段视频的花码没读清，试试缩短祝福或保存花码吧。':failed}
   }finally{
