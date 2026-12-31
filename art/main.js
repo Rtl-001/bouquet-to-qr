@@ -47,6 +47,7 @@ function labels(){
   const c=palettes[state.tone].colors
   root.style.setProperty('--paper',cssColor(c,9))
   root.style.setProperty('--ink',cssColor(c,8))
+  root.style.setProperty('--wish-color',cssColor(c,1))
 }
 function buildButtons(){
   $('.species').innerHTML=flowers.map((name,i)=>'<button type="button" data-flower="'+i+'"><div><img src="buds/'+i+'.webp" alt=""></div>'+name+'</button>').join('')
